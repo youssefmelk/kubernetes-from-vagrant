@@ -42,10 +42,22 @@ def install_cri_tools(vm)
   SCRIPT
 end
 
-def install_etcd_client(vm)
-  vm.vm.provision "shell", inline: <<-'SCRIPT'
-    echo "Installing etcd-client for etcdctl..."
-    sudo apt-get install -y etcd-client
+def install_etcdctl_and_etcdutl(vm, vm_name)
+  vm.vm.provision "shell", inline: <<-SCRIPT
+    echo "Installing etcdctl and etcdutl on #{vm_name}..."
+    ETCD_VER=v3.6.17
+
+    curl -L https://github.com/etcd-io/etcd/releases/download/${ETCD_VER}/etcd-${ETCD_VER}-linux-amd64.tar.gz \
+      -o etcd.tar.gz
+    
+    mkdir ~/etcd-download
+    
+    tar -xzf etcd.tar.gz \
+      -C ~/etcd-download \
+      --strip-components=1
+    
+    sudo install -m 0755 etcd-download/etcdctl /usr/local/bin/etcdctl
+    sudo install -m 0755 etcd-download/etcdutl /usr/local/bin/etcdutl
   SCRIPT
 end
 
@@ -69,7 +81,11 @@ Vagrant.configure("2") do |config|
       # Install CRI and K8s tools on each node
       provision_cri_and_provision_kubernetes_tools(node)
       install_cri_tools(node)
-      install_etcd_client(node)
+
+      # Installing etcdctl and etcdutl only on a control node
+      if name == "control1"
+        install_etcdctl_and_etcdutl(node, name)
+      end
     end
   end
 
