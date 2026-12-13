@@ -49,15 +49,19 @@ def install_etcdctl_and_etcdutl(vm, vm_name)
 
     curl -L https://github.com/etcd-io/etcd/releases/download/${ETCD_VER}/etcd-${ETCD_VER}-linux-amd64.tar.gz \
       -o etcd.tar.gz
-    
-    mkdir ~/etcd-download
-    
+
+    mkdir -p $HOME/etcd-download
+
     tar -xzf etcd.tar.gz \
-      -C ~/etcd-download \
+      -C $HOME/etcd-download \
       --strip-components=1
-    
-    sudo install -m 0755 etcd-download/etcdctl /usr/local/bin/etcdctl
-    sudo install -m 0755 etcd-download/etcdutl /usr/local/bin/etcdutl
+
+    sudo install -m 0755 $HOME/etcd-download/etcdctl /usr/local/bin/etcdctl
+    sudo install -m 0755 $HOME/etcd-download/etcdutl /usr/local/bin/etcdutl
+
+    echo "Installed versions:"
+    etcdctl version
+    etcdutl version
   SCRIPT
 end
 
